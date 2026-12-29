@@ -31,29 +31,12 @@
       min-height: 100vh;
       padding: 20px 16px 40px;
     }
-    .app {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 2px;
-    }
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
     h1 { font-size: 1.2rem; margin: 0; font-weight: 600; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem;
+      padding: 5px 10px; border-radius: 999px; background: var(--card); color: var(--muted);
       border: 1px solid var(--border);
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--off); }
@@ -61,12 +44,8 @@
     .dot.connecting { background: var(--warn); }
 
     .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--card); border-radius: 16px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
       border: 1px solid rgba(148, 163, 184, 0.12);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
@@ -78,26 +57,15 @@
     .bat-svg { width: 54px; height: 28px; flex-shrink: 0; }
     .bat-pct { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .pill {
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #0f172a;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
+      font-size: 0.75rem; padding: 4px 9px; border-radius: 999px;
+      background: #0f172a; color: var(--muted); border: 1px solid var(--border); white-space: nowrap;
     }
     .pill.auto { color: var(--accent); border-color: rgba(59, 130, 246, 0.5); }
     .pill.charging { color: var(--ok); border-color: rgba(34, 197, 94, 0.5); }
-    .pill.low { color: var(--warn); border-color: rgba(245, 158, 11, 0.5); }
 
     .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #0f172a;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #0f172a; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
     }
     .toggle { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
     .toggle input { opacity: 0; width: 0; height: 0; }
@@ -113,14 +81,8 @@
     .toggle input:checked + .slider-sw::before { transform: translateX(20px); }
 
     button {
-      border: none;
-      border-radius: 12px;
-      padding: 13px 14px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: #fff;
-      background: var(--accent);
-      cursor: pointer;
+      border: none; border-radius: 12px; padding: 13px 14px; font-size: 0.96rem;
+      font-weight: 600; color: #fff; background: var(--accent); cursor: pointer;
       transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
@@ -133,38 +95,22 @@
     .range-box { display: flex; flex-direction: column; gap: 8px; }
     .range-head { display: flex; justify-content: space-between; align-items: baseline; }
     .angle-readout { font-size: 1.15rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 6px;
-      cursor: pointer;
-    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
     .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .preset-btn { padding: 7px 6px; font-size: 0.8rem; background: #0f172a; border: 1px solid var(--border); color: var(--text); }
 
     input[type="text"], input[type="number"], input[type="password"] {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 0.95rem;
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
     }
     .thresh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .thresh-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
 
     details summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; user-select: none; }
     .log {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      background: #0b1220;
-      border-radius: 10px;
-      padding: 10px;
-      max-height: 150px;
-      overflow-y: auto;
-      color: #cbd5e1;
-      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem;
+      background: #0b1220; border-radius: 10px; padding: 10px; max-height: 150px;
+      overflow-y: auto; color: #cbd5e1; white-space: pre-wrap;
     }
   </style>
 </head>
@@ -175,7 +121,6 @@
       <div class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Bağlı değil</span></div>
     </header>
 
-    <!-- Pil & Otomatik Şarj Rölesi Kartı -->
     <div class="card">
       <div class="row">
         <div class="bat-wrap">
@@ -210,13 +155,12 @@
       </div>
     </div>
 
-    <!-- Servo & Mouse Tıklama Kartı -->
     <div class="card">
       <div class="range-box">
         <div class="range-head">
           <div>
             <div class="label">Servo Açı Kontrolü</div>
-            <div class="sub">GPIO 27 · Uygula ile açıyı gönderip tıklar</div>
+            <div class="sub">GPIO 27 · Tek komutla açıya gidip tıklar</div>
           </div>
           <div class="angle-readout"><span id="angleVal">90</span>°</div>
         </div>
@@ -231,10 +175,9 @@
       <button id="btnApplyClick" disabled>Uygula ve Tıkla</button>
     </div>
 
-    <!-- Eşik & Bağlantı Ayarları -->
     <div class="card">
       <details id="settingsBox" open>
-        <summary>Eşik &amp; Bağlantı Ayarları (EMQX WSS)</summary>
+        <summary>Eşik, Koruma &amp; Bağlantı Ayarları (EMQX WSS)</summary>
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
           <div class="thresh-grid">
             <label>Alt Eşik (Aç %)
@@ -242,6 +185,16 @@
             </label>
             <label>Üst Eşik (Kapat %)
               <input id="highThresh" type="number" min="5" max="100" value="80" />
+            </label>
+          </div>
+          <div class="switch-row">
+            <div>
+              <div class="label" style="font-size:0.86rem;">%20 Altı Kapatma Kilidi</div>
+              <div class="sub">Acil kapatmayı engellemek için varsayılan kapalı</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="guardLowOffToggle" />
+              <span class="slider-sw"></span>
             </label>
           </div>
           <input id="host" type="text" value="q71c142d.aka.eu-central-1.emqxsl.com" placeholder="Broker host" />
@@ -265,17 +218,45 @@
   <script>
     const TOPIC_CMD = "sarj/komut";
     const TOPIC_STATUS = "sarj/durum";
-    const TOPIC_BATTERY = "sarj/pil"; // opsiyonel: "65" veya {"pct":65,"charging":true}
+    const TOPIC_BATTERY = "sarj/pil";
+    const BATTERY_STALE_MS = 5 * 60 * 1000;
 
     let client = null;
     let relayIsOn = false;
-    let lastAutoAction = null; // "on" | "off" | null
+    let lastStatusText = "Bilinmiyor";
+    let lastAutoAction = null;
+    let lastBatteryPct = null;
+    let lastBatteryAt = 0;
+    let clickLockTimer = null;
     const $ = (id) => document.getElementById(id);
 
     function addLog(msg) {
       const t = new Date().toLocaleTimeString("tr-TR");
       const el = $("log");
       el.textContent = `[${t}] ${msg}\n` + el.textContent;
+    }
+
+    function isBatteryFresh() {
+      return lastBatteryPct !== null && (Date.now() - lastBatteryAt) <= BATTERY_STALE_MS;
+    }
+
+    function refreshGuardButtons() {
+      const connected = Boolean(client && client.connected);
+      const high = Number($("highThresh").value) || 80;
+      const low = Number($("lowThresh").value) || 20;
+      const fresh = isBatteryFresh();
+
+      const blockOn = fresh && lastBatteryPct > high;
+      const blockOff = fresh && $("guardLowOffToggle").checked && lastBatteryPct < low;
+
+      $("btnOn").disabled = !connected || blockOn;
+      $("btnOff").disabled = !connected || blockOff;
+
+      let statusNote = lastStatusText;
+      if (blockOn) statusNote += ` (Pil %${lastBatteryPct} > %${high} · Aç kilitli)`;
+      else if (blockOff) statusNote += ` (Pil %${lastBatteryPct} < %${low} · Kapat kilitli)`;
+      else if (fresh && lastBatteryPct < low) statusNote += ` (Pil %${lastBatteryPct} < %${low})`;
+      $("relayState").textContent = "Röle (GPIO 26): " + statusNote;
     }
 
     function updateBatteryIcon(pct, charging) {
@@ -286,8 +267,7 @@
 
       if (typeof pct === "number" && !Number.isNaN(pct)) {
         const clamped = Math.max(0, Math.min(100, pct));
-        const maxWidth = 47;
-        fill.setAttribute("width", ((clamped / 100) * maxWidth).toFixed(1));
+        fill.setAttribute("width", ((clamped / 100) * 47).toFixed(1));
         pctText.textContent = `${Math.round(clamped)}%`;
 
         const low = Number($("lowThresh").value) || 20;
@@ -305,16 +285,15 @@
         pill.textContent = relayIsOn ? "Manuel · Açık" : "Manuel";
         pill.className = relayIsOn ? "pill charging" : "pill";
       }
+      refreshGuardButtons();
     }
 
     function setUiConnected(state) {
       const dot = $("statusDot");
       dot.className = "dot" + (state === "ok" ? " connected" : state === "wait" ? " connecting" : "");
       $("statusText").textContent = state === "ok" ? "Bağlı" : state === "wait" ? "Bağlanıyor..." : "Bağlı değil";
-      const enabled = state === "ok";
-      $("btnOn").disabled = !enabled;
-      $("btnOff").disabled = !enabled;
-      $("btnApplyClick").disabled = !enabled;
+      $("btnApplyClick").disabled = state !== "ok";
+      refreshGuardButtons();
     }
 
     function syncThresholds() {
@@ -326,6 +305,7 @@
       $("lblHigh").textContent = high;
       localStorage.setItem("bat_low", String(low));
       localStorage.setItem("bat_high", String(high));
+      refreshGuardButtons();
       return { low, high };
     }
 
@@ -341,17 +321,20 @@
     }
 
     function evaluateBatteryAutomation(pct, charging) {
-      if (!$("autoToggle").checked || typeof pct !== "number") return;
+      lastBatteryPct = pct;
+      lastBatteryAt = Date.now();
       const { low, high } = syncThresholds();
 
-      if (pct < low && lastAutoAction !== "on") {
-        lastAutoAction = "on";
-        addLog(`Pil %${pct} (< %${low}): Otomatik şarj açılıyor.`);
-        sendCmd("charge_on");
-      } else if (pct > high && lastAutoAction !== "off") {
-        lastAutoAction = "off";
-        addLog(`Pil %${pct} (> %${high}): Otomatik şarj kapatılıyor.`);
-        sendCmd("charge_off");
+      if ($("autoToggle").checked) {
+        if (pct < low && lastAutoAction !== "on") {
+          lastAutoAction = "on";
+          addLog(`Pil %${pct} (< %${low}): Otomatik şarj açılıyor.`);
+          sendCmd("charge_on");
+        } else if (pct > high && lastAutoAction !== "off") {
+          lastAutoAction = "off";
+          addLog(`Pil %${pct} (> %${high}): Otomatik şarj kapatılıyor.`);
+          sendCmd("charge_off");
+        }
       }
       updateBatteryIcon(pct, charging);
     }
@@ -364,6 +347,7 @@
       $("lowThresh").value = localStorage.getItem("bat_low") || "20";
       $("highThresh").value = localStorage.getItem("bat_high") || "80";
       $("autoToggle").checked = localStorage.getItem("auto_mode") === "1";
+      $("guardLowOffToggle").checked = localStorage.getItem("guard_low_off") === "1";
 
       const savedAngle = Number(localStorage.getItem("servo_angle") || "90");
       $("angleSlider").value = savedAngle;
@@ -417,15 +401,15 @@
         addLog(`<- ${topic}: ${msg}`);
 
         if (topic === TOPIC_STATUS) {
-          $("relayState").textContent = "Röle (GPIO 26): " + msg;
-          relayIsOn = /on|acik|1|charging/i.test(msg);
+          lastStatusText = msg;
+          if (msg === "charge_on") relayIsOn = true;
+          else if (msg === "charge_off") relayIsOn = false;
           updateBatteryIcon(null, relayIsOn);
         } else if (topic === TOPIC_BATTERY) {
           try {
             const data = JSON.parse(msg);
             const pct = Number(data.pct ?? data.battery);
-            const charging = Boolean(data.charging);
-            evaluateBatteryAutomation(pct, charging);
+            if (!Number.isNaN(pct)) evaluateBatteryAutomation(pct, Boolean(data.charging));
           } catch (_) {
             const pct = Number(msg.replace("%", ""));
             if (!Number.isNaN(pct)) evaluateBatteryAutomation(pct, relayIsOn);
@@ -454,9 +438,14 @@
     });
 
     $("btnApplyClick").addEventListener("click", () => {
+      if ($("btnApplyClick").disabled) return;
       const angle = Number($("angleSlider").value);
-      sendCmd(`servo_angle:${angle}`);
-      setTimeout(() => sendCmd("click"), 250);
+      $("btnApplyClick").disabled = true;
+      sendCmd(`click_at:${angle}`);
+      clearTimeout(clickLockTimer);
+      clickLockTimer = setTimeout(() => {
+        $("btnApplyClick").disabled = !(client && client.connected);
+      }, 900);
     });
 
     $("autoToggle").addEventListener("change", (e) => {
@@ -464,8 +453,15 @@
       localStorage.setItem("auto_mode", active ? "1" : "0");
       lastAutoAction = null;
       const { low, high } = syncThresholds();
-      updateBatteryIcon(null, relayIsOn);
+      updateBatteryIcon(lastBatteryPct, relayIsOn);
       sendCmd(active ? `auto_on:${low}:${high}` : "auto_off");
+    });
+
+    $("guardLowOffToggle").addEventListener("change", (e) => {
+      const active = e.target.checked;
+      localStorage.setItem("guard_low_off", active ? "1" : "0");
+      refreshGuardButtons();
+      sendCmd(active ? "guard_low_off_on" : "guard_low_off_off");
     });
 
     $("lowThresh").addEventListener("change", syncThresholds);
@@ -476,6 +472,7 @@
     $("btnOff").addEventListener("click", () => { lastAutoAction = "off"; sendCmd("charge_off"); });
     $("btnClear").addEventListener("click", () => { $("log").textContent = ""; });
 
+    setInterval(refreshGuardButtons, 15000);
     loadSaved();
     if ($("pass").value) connectMqtt();
   </script>
