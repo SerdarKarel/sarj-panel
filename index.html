@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bilgisayar Tetikleme" />
+  <title>Bilgisayar Tetikleme</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --off: #ef4444;
+      --accent: #3b82f6;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+    h1 { font-size: 1.25rem; margin: 0; font-weight: 600; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--off);
+    }
+    .dot.connected { background: var(--ok); }
+    .dot.connecting { background: var(--warn); }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .label { font-size: 1rem; font-weight: 500; }
+    .sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-on { background: var(--ok); }
+    .btn-off { background: var(--off); }
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-secondary {
+      background: #334155;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      background: #0b1220;
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Bilgisayar Tetikleme</h1>
+      <div class="badge"><span id="statusDot" class="dot"></span><span id="statusText">Bağlı değil</span></div>
+    </header>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="label">Şarj Rölesi</div>
+          <div class="sub" id="relayState">Durum: Bilinmiyor</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button id="btnOn" class="btn-on" disabled>Şarj Aç</button>
+        <button id="btnOff" class="btn-off" disabled>Şarj Kapat</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="label">Mouse Tıklama</div>
+          <div class="sub">GPIO 27 Servo (click)</div>
+        </div>
+      </div>
+      <button id="btnClick" disabled>Tıkla (Click)</button>
+    </div>
+
+    <div class="card">
+      <details id="settingsBox" open>
+        <summary>Bağlantı Ayarları (EMQX WSS)</summary>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+          <input id="host" value="q71c142d.ala.eu-central-1.emqxsl.com" placeholder="Broker host" />
+          <input id="port" type="number" value="8084" placeholder="WSS Port (8084)" />
+          <input id="user" value="Esp32_Sarj" placeholder="Kullanıcı adı" />
+          <input id="pass" type="password" placeholder="Şifre (tarayıcıda saklanır)" />
+          <button id="btnConnect" class="btn-secondary">Bağlan / Yeniden Bağlan</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="label" style="font-size:0.9rem;">Kayıt</div>
+        <button id="btnClear" class="btn-secondary" style="padding:4px 10px; font-size:0.75rem;">Temizle</button>
+      </div>
+      <div id="log" class="log">Hazır. Bağlantı bilgilerini girip Bağlan'a basın.</div>
+    </div>
+  </div>
+
+  <script>
+    const TOPIC_CMD = "sarj/komut";
+    const TOPIC_STATUS = "sarj/durum";
+
+    let client = null;
+    const $ = (id) => document.getElementById(id);
+
+    function addLog(msg) {
+      const t = new Date().toLocaleTimeString("tr-TR");
+      const el = $("log");
+      el.textContent = `[${t}] ${msg}\n` + el.textContent;
+    }
+
+    function setUiConnected(state) {
+      const dot = $("statusDot");
+      dot.className = "dot" + (state === "ok" ? " connected" : state === "wait" ? " connecting" : "");
+      $("statusText").textContent = state === "ok" ? "Bağlı" : state === "wait" ? "Bağlanıyor..." : "Bağlı değil";
+      const enabled = state === "ok";
+      $("btnOn").disabled = !enabled;
+      $("btnOff").disabled = !enabled;
+      $("btnClick").disabled = !enabled;
+    }
+
+    function loadSaved() {
+      $("host").value = localStorage.getItem("mqtt_host") || $("host").value;
+      $("port").value = localStorage.getItem("mqtt_port") || $("port").value;
+      $("user").value = localStorage.getItem("mqtt_user") || $("user").value;
+      $("pass").value = localStorage.getItem("mqtt_pass") || "";
+    }
+
+    function connectMqtt() {
+      const host = $("host").value.trim();
+      const port = $("port").value.trim() || "8084";
+      const username = $("user").value.trim();
+      const password = $("pass").value;
+
+      localStorage.setItem("mqtt_host", host);
+      localStorage.setItem("mqtt_port", port);
+      localStorage.setItem("mqtt_user", username);
+      localStorage.setItem("mqtt_pass", password);
+
+      if (client) {
+        try { client.end(true); } catch (_) {}
+      }
+
+      const url = `wss://${host}:${port}/mqtt`;
+      const clientId = "web-sarj-" + Math.random().toString(16).slice(2, 8);
+
+      setUiConnected("wait");
+      addLog(`Bağlanıyor: ${url}`);
+
+      client = mqtt.connect(url, {
+        clientId,
+        username,
+        password,
+        clean: true,
+        reconnectPeriod: 4000,
+        connectTimeout: 8000,
+      });
+
+      client.on("connect", () => {
+        setUiConnected("ok");
+        addLog("EMQX WSS bağlantısı başarılı.");
+        client.subscribe(TOPIC_STATUS, { qos: 1 }, (err) => {
+          if (err) addLog("Abone hatası: " + err.message);
+          else addLog(`Abone olundu: ${TOPIC_STATUS}`);
+        });
+        $("settingsBox").open = false;
+      });
+
+      client.on("message", (topic, payload) => {
+        const msg = payload.toString();
+        addLog(`<- ${topic}: ${msg}`);
+        if (topic === TOPIC_STATUS) {
+          $("relayState").textContent = "Durum: " + msg;
+        }
+      });
+
+      client.on("reconnect", () => {
+        setUiConnected("wait");
+        addLog("Yeniden bağlanıyor...");
+      });
+
+      client.on("close", () => {
+        setUiConnected("off");
+      });
+
+      client.on("error", (err) => {
+        setUiConnected("off");
+        addLog("Hata: " + err.message);
+      });
+    }
+
+    function sendCmd(cmd) {
+      if (!client || !client.connected) return;
+      client.publish(TOPIC_CMD, cmd, { qos: 1 }, (err) => {
+        if (err) addLog("Gönderim hatası: " + err.message);
+        else addLog(`-> ${TOPIC_CMD}: ${cmd}`);
+      });
+    }
+
+    $("btnConnect").addEventListener("click", connectMqtt);
+    $("btnOn").addEventListener("click", () => sendCmd("charge_on"));
+    $("btnOff").addEventListener("click", () => sendCmd("charge_off"));
+    $("btnClick").addEventListener("click", () => sendCmd("click"));
+    $("btnClear").addEventListener("click", () => { $("log").textContent = ""; });
+
+    loadSaved();
+    if ($("pass").value) {
+      connectMqtt();
+    }
+  </script>
+</body>
+</html>
