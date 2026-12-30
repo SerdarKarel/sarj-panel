@@ -15,8 +15,12 @@
     .btn-warn { background: #d97706; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-muted { background: #374151; color: #fff; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .b-normal { background: #1f3a2c; color: #86efac; }
+    .b-blocked { background: #4a191c; color: #fca5a5; }
+    .b-stale { background: #3b240c; color: #fde68a; }
     .warn-box { background: #3b240c; border: 1px solid #d97706; color: #fde68a; padding: 10px; border-radius: 8px; margin-top: 10px; display: none; }
-    .kv { margin: 4px 0; font-size: 14px; }
+    .kv { margin: 6px 0; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -24,15 +28,18 @@
     <h3>Bağlantı & Durum</h3>
     <div class="kv">MQTT: <strong id="mqttConn">Bağlanıyor...</strong></div>
     <div class="kv">PC Durumu: <strong id="pcState">-</strong></div>
-    <div class="kv">Pil: <strong id="batInfo">-</strong></div>
+    <div class="kv">Pil: <strong id="batInfo">-</strong> <span id="batAge" style="color:#9ca3af;"></span></div>
     <div class="kv">Son Durum: <strong id="statusInfo">-</strong></div>
-    <div id="staleAlert" class="warn-box">10 dk pil verisi alınamadı / kilit riski var. Gerekirse Zorla Şarj Aç kullanın.</div>
+    <div class="kv">Kilit Durumu: <span id="lockBadge" class="badge b-normal">Normal</span></div>
+    <div id="staleAlert" class="warn-box">
+      10 dk pil verisi alınamadı: ESP32 tarafında yüksek pil kilidi (bloke) kalkmış olmalı. Şarj Aç deneyebilir veya gerekirse Zorla Şarj Aç kullanabilirsiniz.
+    </div>
   </div>
 
   <div class="card">
     <h3>Şarj Kontrolü</h3>
     <div class="row">
-      <button class="btn-ok" onclick="sendCmd('charge_on')">Şarj Aç</button>
+      <button id="btnChargeOn" class="btn-ok" onclick="sendCmd('charge_on')">Şarj Aç</button>
       <button class="btn-muted" onclick="sendCmd('charge_off')">Şarj Kapat</button>
       <button class="btn-warn" onclick="sendAutoOn()">Oto Aç (20/80)</button>
       <button class="btn-muted" onclick="sendCmd('auto_off')">Oto Kapat</button>
@@ -53,6 +60,8 @@
 
   <script>
     const URL_WSS = "wss://q71c142d.aka.eu-central-1.emqxsl.com:8084/mqtt";
+    const STALE_LIMIT_MS = 10 * 60 * 1000;
+
     const client = mqtt.connect(URL_WSS, {
       username: "Esp32_Sarj",
       password: "iDwbSz8jVTcWAJ4",
@@ -60,6 +69,47 @@
     });
 
     let lastBatteryLocalMs = 0;
+    let lockState = "normal"; // normal | blocked_high | unlocked_stale
+
+    function renderLockUI() {
+      const badge = document.getElementById("lockBadge");
+      const alertBox = document.getElementById("staleAlert");
+      const btnOn = document.getElementById("btnChargeOn");
+
+      badge.className = "badge";
+      if (lockState === "unlocked_stale") {
+        badge.classList.add("b-stale");
+        badge.textContent = "Bloke Kalktı (10 dk Bayat)";
+        alertBox.style.display = "block";
+        btnOn.disabled = false;
+      } else if (lockState === "blocked_high") {
+        badge.classList.add("b-blocked");
+        badge.textContent = "Blokeli (Yüksek Pil)";
+        alertBox.style.display = "none";
+        btnOn.disabled = true;
+      } else {
+        badge.classList.add("b-normal");
+        badge.textContent = "Normal";
+        alertBox.style.display = "none";
+        btnOn.disabled = false;
+      }
+    }
+
+    function updateBatteryAgeLabel() {
+      const el = document.getElementById("batAge");
+      if (!lastBatteryLocalMs) {
+        el.textContent = "";
+        return;
+      }
+      const elapsedMs = Date.now() - lastBatteryLocalMs;
+      const mins = Math.floor(elapsedMs / 60000);
+      el.textContent = `(${mins} dk önce)`;
+
+      if (elapsedMs > STALE_LIMIT_MS && lockState !== "unlocked_stale") {
+        lockState = "unlocked_stale";
+        renderLockUI();
+      }
+    }
 
     client.on("connect", () => {
       document.getElementById("mqttConn").textContent = "Bağlı";
@@ -72,22 +122,31 @@
 
     client.on("message", (topic, payload) => {
       const txt = payload.toString().trim();
+
       if (topic === "sarj/durum") {
         document.getElementById("statusInfo").textContent = txt;
+        if (txt === "stale_battery_unlocked") {
+          lockState = "unlocked_stale";
+        } else if (txt === "blocked_high_battery") {
+          lockState = "blocked_high";
+        } else if (txt === "charge_on" || txt === "auto_on") {
+          lockState = "normal";
+        }
+        renderLockUI();
       } else if (topic === "sarj/pc_state") {
         document.getElementById("pcState").textContent = txt;
       } else if (topic === "sarj/pil") {
         lastBatteryLocalMs = Date.now();
         document.getElementById("batInfo").textContent = txt;
-        document.getElementById("staleAlert").style.display = "none";
+        if (lockState === "unlocked_stale") {
+          lockState = "normal";
+        }
+        updateBatteryAgeLabel();
+        renderLockUI();
       }
     });
 
-    setInterval(() => {
-      if (lastBatteryLocalMs > 0 && (Date.now() - lastBatteryLocalMs) > 10 * 60 * 1000) {
-        document.getElementById("staleAlert").style.display = "block";
-      }
-    }, 15000);
+    setInterval(updateBatteryAgeLabel, 15000);
 
     function sendCmd(cmd) {
       client.publish("sarj/komut", cmd, { qos: 1, retain: false });
@@ -102,6 +161,8 @@
         sendCmd("force_charge_on");
       }
     }
+
+    renderLockUI();
   </script>
 </body>
 </html>
