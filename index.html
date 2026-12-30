@@ -52,4 +52,117 @@
   <div class="card">
     <h3>Servo (40°–150°, Basım 138°)</h3>
     <div class="row">
-      <button class="btn-primary" onclick="send
+      <button class="btn-primary" onclick="sendCmd('click_at:138')">Tıkla (138°)</button>
+      <button class="btn-muted" onclick="sendCmd('servo_angle:40')">Park (40°)</button>
+      <button class="btn-muted" onclick="sendCmd('servo_angle:138')">Basılı Tut (138°)</button>
+    </div>
+  </div>
+
+  <script>
+    const URL_WSS = "wss://q71c142d.aka.eu-central-1.emqxsl.com:8084/mqtt";
+    const STALE_LIMIT_MS = 10 * 60 * 1000;
+
+    const client = mqtt.connect(URL_WSS, {
+      username: "Esp32_Sarj",
+      password: "iDwbSz8jVTcWAJ4",
+      reconnectPeriod: 4000
+    });
+
+    let lastBatteryLocalMs = 0;
+    let lockState = "normal"; // normal | blocked_high | unlocked_stale
+
+    function renderLockUI() {
+      const badge = document.getElementById("lockBadge");
+      const alertBox = document.getElementById("staleAlert");
+      const btnOn = document.getElementById("btnChargeOn");
+
+      badge.className = "badge";
+      if (lockState === "unlocked_stale") {
+        badge.classList.add("b-stale");
+        badge.textContent = "Bloke Kalktı (10 dk Bayat)";
+        alertBox.style.display = "block";
+        btnOn.disabled = false;
+      } else if (lockState === "blocked_high") {
+        badge.classList.add("b-blocked");
+        badge.textContent = "Blokeli (Yüksek Pil)";
+        alertBox.style.display = "none";
+        btnOn.disabled = true;
+      } else {
+        badge.classList.add("b-normal");
+        badge.textContent = "Normal";
+        alertBox.style.display = "none";
+        btnOn.disabled = false;
+      }
+    }
+
+    function updateBatteryAgeLabel() {
+      const el = document.getElementById("batAge");
+      if (!lastBatteryLocalMs) {
+        el.textContent = "";
+        return;
+      }
+      const elapsedMs = Date.now() - lastBatteryLocalMs;
+      const mins = Math.floor(elapsedMs / 60000);
+      el.textContent = `(${mins} dk önce)`;
+
+      if (elapsedMs > STALE_LIMIT_MS && lockState !== "unlocked_stale") {
+        lockState = "unlocked_stale";
+        renderLockUI();
+      }
+    }
+
+    client.on("connect", () => {
+      document.getElementById("mqttConn").textContent = "Bağlı";
+      client.subscribe(["sarj/durum", "sarj/pil", "sarj/pc_state"], { qos: 1 });
+    });
+
+    client.on("offline", () => {
+      document.getElementById("mqttConn").textContent = "Kopuk";
+    });
+
+    client.on("message", (topic, payload) => {
+      const txt = payload.toString().trim();
+
+      if (topic === "sarj/durum") {
+        document.getElementById("statusInfo").textContent = txt;
+        if (txt === "stale_battery_unlocked") {
+          lockState = "unlocked_stale";
+        } else if (txt === "blocked_high_battery") {
+          lockState = "blocked_high";
+        } else if (txt === "charge_on" || txt === "auto_on") {
+          lockState = "normal";
+        }
+        renderLockUI();
+      } else if (topic === "sarj/pc_state") {
+        document.getElementById("pcState").textContent = txt;
+      } else if (topic === "sarj/pil") {
+        lastBatteryLocalMs = Date.now();
+        document.getElementById("batInfo").textContent = txt;
+        if (lockState === "unlocked_stale") {
+          lockState = "normal";
+        }
+        updateBatteryAgeLabel();
+        renderLockUI();
+      }
+    });
+
+    setInterval(updateBatteryAgeLabel, 15000);
+
+    function sendCmd(cmd) {
+      client.publish("sarj/komut", cmd, { qos: 1, retain: false });
+    }
+
+    function sendAutoOn() {
+      sendCmd("auto_on:20:80");
+    }
+
+    function sendForceCharge() {
+      if (confirm("Pil koruma kilidini aşıp şarjı zorla açmak istiyor musunuz?")) {
+        sendCmd("force_charge_on");
+      }
+    }
+
+    renderLockUI();
+  </script>
+</body>
+</html>
